@@ -1,3 +1,5 @@
+import json
+import workspace
 import unittest
 from unittest.mock import patch
 
@@ -39,3 +41,18 @@ class Routing(unittest.TestCase):
         for responses in ([error], [b"", error]):
             git.side_effect = responses
             self.assertEqual(check.plan("b" * 40), check.ALL)
+
+
+class NodeMetadata(unittest.TestCase):
+    def test_raw_sdk_paths(self):
+        for app in ("pizza", "marketplace"):
+            with self.subTest(app=app):
+                root = workspace.ROOT / "demo/mock-apps/node" / app
+                spec = json.loads((root / "package.json").read_text())["dependencies"]["@ohpp/sdk"]
+                self.assertTrue(spec.startswith("file:"))
+                path = spec.removeprefix("file:")
+                metadata = json.loads((root / path / "package.json").read_text())
+                self.assertEqual(metadata["name"], "@ohpp/sdk")
+                locked = json.loads((root / "package-lock.json").read_text())["packages"][path]
+                for key in ("name", "version", "license"):
+                    self.assertEqual(locked[key], metadata[key])

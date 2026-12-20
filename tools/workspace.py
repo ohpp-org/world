@@ -1,5 +1,6 @@
 """Create a fresh World stack from tracked edits and exact source revisions."""
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEPENDENCIES = (
     ("sdk-dotnet", "de290cdc51fe59648813b4ae59375729830b6806", "sdks/dotnet",
      ("src",)),
-    ("sdk-node", "6513c62613d7d79ec48c92cee834572773ca5201", "sdks/node",
+    ("sdk-node", "e8891fea10399d7ae4781d5ade12d725c517db5f", "sdks/node",
      ("src", "package.json", "package-lock.json", "tsconfig.json")),
     ("platform", "9d6cfd9422530df106db26c473b8408c41acff8c", "platform",
      ("ca", "observability", "portal", "lab/OHPP.Lab.PostgreSql",
@@ -51,6 +52,16 @@ def dependency(destination, name, revision, prefix, paths):
                 raise ValueError(f"Missing {name}/{path}")
 
 
+def check_node_metadata(package):
+    # Raw checkouts expose consumer metadata only. Assembly uses the full SDK.
+    expected = json.loads(package.read_text())
+    for key in ("scripts", "devDependencies"):
+        expected.pop(key, None)
+    if json.loads((ROOT / "sdks/node/package.json").read_text()) != expected:
+        raise ValueError("Refresh sdks/node/package.json from the pinned sdk-node manifest "
+                         "without scripts or devDependencies")
+
+
 def assemble(destination):
     destination = destination.absolute()
     if any(part.is_symlink() for part in (destination, *destination.parents)):
@@ -61,6 +72,7 @@ def assemble(destination):
     try:
         for spec in DEPENDENCIES:
             dependency(destination, *spec)
+        check_node_metadata(destination / "sdks/node/package.json")
         entries = git(ROOT, "ls-files", "-z", "--", *OWNED).decode()
         for entry in entries.split("\0"):
             if not entry:
