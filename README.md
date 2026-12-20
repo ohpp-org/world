@@ -17,7 +17,9 @@ make contracts
 
 Each check builds a fresh temporary workspace from tracked World files and the [exact revisions](tools/workspace.py) of `ohpp-org/sdk-dotnet`, `ohpp-org/sdk-node` and `ohpp-org/platform`. Run `make verify` for all host checks. Playwright lists scenarios here. CI runs them on a disposable runner.
 
-Until those commits are publicly reachable, set `OHPP_REPOS` to an absolute directory containing Git repositories named `sdk-dotnet`, `sdk-node` and `platform` with those commits. This also works with local bare mirrors. A missing pin stops assembly. Only World includes working edits. Package installs may need network access.
+[The Node SDK manifest](sdks/node/package.json) lets dependency tools resolve the local SDK path before assembly. It contains only package metadata. Assembly checks it against the pinned SDK and uses the full SDK from that revision. When changing the pin, refresh the manifest from the SDK, omitting `scripts` and `devDependencies`.
+
+To use local mirrors, set `OHPP_REPOS` to an absolute directory containing Git repositories named `sdk-dotnet`, `sdk-node` and `platform` with those commits. This also works with local bare mirrors. A missing pin stops assembly. Only World includes working edits. Package installs may need network access.
 
 The Release builds use the checked-in CLI client, OpenAPI schemas and web assets. The Bank and Insurance UI checks regenerate TypeScript bindings from each company’s schema. Debug-only Swagger and NSwag generation tools are outside these checks.
 
