@@ -1,10 +1,10 @@
 # CLI attester simulator
 
-This command-line program is a development simulator for the OHPP Attester role. For mobile interaction see the [Flutter client](../../platform/client-app/README.md). It exists to exercise device registration, Resolver delivery, human response collection, ES256 signing, and attestation submission without a mobile build.
+This command-line program is a development simulator for the OHPP Attester role. For mobile interaction see the [Flutter client](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/platform/client-app/README.md). It exists to exercise device registration, Resolver delivery, human response collection, ES256 signing, and attestation submission without a mobile build.
 
 ## Run it
 
-Start the development stack and run `make cli`. On the first run, enter your Reference email and password at the `Email:` and `Password:` prompts. The simulator registers its own device with the Resolver over HTTPS.
+In an [assembled workspace](../../README.md#run-it-locally), use the same stack number for every command. Start the shared development stack with `make dev` and run `make cli`. On the first run, enter your Reference email and password at the `Email:` and `Password:` prompts. The simulator registers its own device with the Resolver over HTTPS.
 
 For [Demo World](../world.md), run `make world-cli` and choose a provider. Use the matching local demo account.
 

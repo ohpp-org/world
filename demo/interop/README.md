@@ -10,7 +10,7 @@ One Insurance Claims account asks the same kind of question three times. The req
 
 ## Run locally
 
-Use a fresh development checkout with the [project prerequisites](../../README.md), Docker Compose supporting `!override`, and Flutter. The demo uses the normal shared development Postgres, Keycloak and test CA. Use an isolated development machine and synthetic users only. The app services use this checkout's tenant. Avoid running the ordinary app stack in the same tenant during this exercise.
+Use a freshly assembled workspace with the [project prerequisites](../../README.md), Docker Compose supporting `!override`, and Flutter. The demo uses the normal shared development Postgres, Keycloak and test CA. Use an isolated development machine and synthetic users only. The app services use this checkout's tenant. Avoid running the ordinary app stack in the same tenant during this exercise.
 
 1. Run `make substitution-up`. Open the Insurance URL it prints. Sign in using the seeded Insurance account `demo` / `demo`.
 2. In Insurance, open OHPP settings and generate a challenge. Copy the full registration URI. Keep it private.
@@ -43,7 +43,7 @@ The requester explicitly trusts two development origins. It follows registration
 | `participate_status` | `/responses/{requestId}/status` | `/api/participate/{requestId}/status` |
 | `keys` | `/keys` | `/.well-known/ohpp/keys` |
 
-In this walkthrough, Alternate is a separate Node implementation serving one synthetic user and one configured requester. The CLI answers single-choice requests with simple option keys. It accepts the [published message shape](../../docs/04-specification/01-message-schemas.md) and the .NET SDK's JSON `payload` wrapper. It has its own state and signing key. Insurance checks the request ID, the provider signature and the enclosed device signature. Only Insurance interprets the selected key.
+In this walkthrough, Alternate is a separate Node implementation serving one synthetic user and one configured requester. The CLI answers single-choice requests with simple option keys. It accepts the [published message shape](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/04-specification/01-message-schemas.md) and the .NET SDK's JSON `payload` wrapper. It has its own state and signing key. Insurance checks the request ID, the provider signature and the enclosed device signature. Only Insurance interprets the selected key.
 
 The two providers deliberately support a compatible client transport. The CLI uses the provider login and profile endpoints, enrolls a device and ES256 key, forwards a challenge, polls the device inbox and submits signed UTF-8 JSON. These device endpoints remain provider-specific. The base protocol stays generic.
 
@@ -65,7 +65,7 @@ The first two rounds keep the same Insurance account and the same running CLI. A
 
 Someone else can answer one question without changing your provider. Here, the owner uses Alternate. Their delegate uses the reference Resolver. A synthetic workshop service wants a choice between two time slots.
 
-From the repository root, use the [development prerequisites](../../README.md#run-it-locally) plus Node.js 20 or later and npm. Use a fresh development tenant with Docker Compose supporting `!override`. The exercise uses the shared local Postgres, Keycloak and development certificate authority and a separate delegation database. It drives synthetic accounts through HTTPS, including the same browser-answer endpoint as Portal. No phone, real booking or manual login is required.
+From the assembled workspace root, use the [development prerequisites](../../README.md#run-it-locally) plus Node.js 20 or later and npm. Use a fresh development tenant with Docker Compose supporting `!override`. The exercise uses the shared local Postgres, Keycloak and development certificate authority and a separate delegation database. It drives synthetic accounts through HTTPS, including the same browser-answer endpoint as Portal. No phone, real booking or manual login is required.
 
 ```sh
 make independence
@@ -80,11 +80,11 @@ Look for one booking, two different request IDs and different signer fingerprint
 
 `make independence-stop` removes the demo containers and certificate copies. The shared backing services and database persist. Use the same `STACK_ID` on both commands if set explicitly. Each run starts a fresh provider session. Wait for it to finish before running it again with the same `STACK_ID`. Use separate IDs for simultaneous runs.
 
-The [optional evidence profile](../../docs/04-specification/01-message-schemas.md#cross-provider-delegated-profile) covers one delegated `select` and a direct browser response. The account link and grant controls are provider features. Only the Node.js SDK opts into this profile. The base readers and the .NET SDK keep their existing verification rules.
+The [optional evidence profile](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/04-specification/01-message-schemas.md#cross-provider-delegated-profile) covers one delegated `select` and a direct browser response. The account link and grant controls are provider features. Only the Node.js SDK opts into this profile. The base readers and the .NET SDK keep their existing verification rules.
 
 ## Capture Alternate conformance cases
 
-From the repository root, run `node demo/interop/alternate/conformance.mjs > bundle.json` with Node 20 or later. The driver creates a fresh in-memory Alternate instance, a synthetic requester registration and separate owner, device and delegate credentials. It uses the provider handler and an in-process requester callback transport. No listener, external services or installed packages are required.
+From the assembled workspace root, run `node demo/interop/alternate/conformance.mjs > bundle.json` with Node 20 or later. The driver creates a fresh in-memory Alternate instance, a synthetic requester registration and separate owner, device and delegate credentials. It uses the provider handler and an in-process requester callback transport. No listener, external services or installed packages are required.
 
 | Case | Request | Resolution evidence |
 | --- | --- | --- |

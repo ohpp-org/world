@@ -4,7 +4,7 @@ The Insurance Claims app is the second .NET OHPP requester mock app. It demonstr
 
 ## Run
 
-From the repository root:
+From the assembled workspace root:
 
 ```bash
 make check
@@ -28,9 +28,4 @@ The app owns its schema and cannot use the Bank schema. The Postgres container i
 
 The UI supports sign-in, claim validation, submission, and reload persistence. The domain layer also maps all seven OHPP request types to app-defined claim scenarios: select, multiselect, text, number, date, datetime, and signature.
 
-Focused tests:
-
-```bash
-make test-unit-insurance
-make build-insurance
-```
+From the World checkout, run `make insurance` for host tests and the UI build. CI runs repository tests against disposable PostgreSQL.

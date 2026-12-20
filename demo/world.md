@@ -6,8 +6,10 @@ All accounts and outcomes are simulated. No orders ship and no money changes han
 
 ## Start a private session
 
-1. Use the [local prerequisites](../README.md#run-it-locally) with Docker Compose supporting `!override`. Leave port 8180 free for World’s own sign-in service. Use a free stack number and keep the same `STACK_ID` throughout.
-2. From the repository root, run `make world` instead of `make dev`. Use the printed addresses. Open **Agent** and **Pizza** in separate tabs.
+Use a disposable machine or an isolated development network and synthetic data only. Demo passwords are public, services share development certificates and published ports may be reachable from other machines. Keep the stack off public and shared networks. Use different credentials for any real account.
+
+1. Use the [local prerequisites](../README.md#run-it-locally) with Docker Compose supporting `!override`. Leave port 8180 free for World’s own sign-in service. Assemble a fresh workspace and export a free stack number in every terminal, for example `export STACK_ID=7`. Use 0 for the simulator preview.
+2. From the assembled workspace root, run `make world` instead of `make dev`. Use the printed addresses. Open **Agent** and **Pizza** in separate tabs.
 3. In Agent, select **Pizza** and sign in with the local Pizza account (`demo` / `demo`). Before linking, keep the first pizza and choose **Start agent run**. Look for immediate confirmation. Find that ID in Pizza’s **My Orders**, then choose **Reset** in Agent.
 
 Use the local demo sign-in at each company. Use the same customer account in that company and Agent. The agent can submit the selected task and check progress. You control connections and grants. The agent cannot answer for you.
@@ -46,12 +48,12 @@ Each company verifies the reply and owns its records. Match the order, purchase,
 
 ## Choose who answers
 
-For the [browser comparison](../docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you), use an eligible Reference account without an enrolled key. Connect through Portal instead of the CLI. Keep browser users separate from device users.
+For the [browser comparison](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you), use an eligible Reference account without an enrolled key. Connect through Portal instead of the CLI. Keep browser users separate from device users.
 
-- In [Marketplace](../docs/06-getting-started/01-quick-start.md#try-participation-choices-with-marketplace), save an automatic answer for future matching requests. Disable it in **Saved choices** and check that the next purchase waits. Try assigning one pending choice to another Portal user. Compare the methods in **History**.
+- In [Marketplace](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/01-quick-start.md#try-participation-choices-with-marketplace), save an automatic answer for future matching requests. Disable it in **Saved choices** and check that the next purchase waits. Try assigning one pending choice to another Portal user. Compare the methods in **History**.
 - Bank agent transfers and Insurance decisions require a direct device signature. Browser answers, rules and delegates cannot substitute. Ordinary Bank browser transfers have a separate policy. If no eligible device is available, leave the request unanswered and check expiry at the company. A signature cannot establish physical presence, identity or biometric use.
 
-For those two tasks, World’s Reference provider [explicitly allows the CLI’s software key](../docs/06-getting-started/03-run-resolver.md#participation-controls) as well as the iPhone client. Use one enrolled device per account. If you set your own iPhone-only rule for a matching request, the CLI cannot answer it. To try the phone, use a separate account on a reachable, trusted Reference instance and enrol the phone before starting the task. The Docker hostnames are private to the containers.
+For those two tasks, World’s Reference provider [explicitly allows the CLI’s software key](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/03-run-resolver.md#participation-controls) as well as the iPhone client. Use one enrolled device per account. If you set your own iPhone-only rule for a matching request, the CLI cannot answer it. To try the phone, use a separate account on a reachable, trusted Reference instance and enrol the phone before starting the task. The Docker hostnames are private to the containers.
 
 ### Delegate a Marketplace purchase across providers
 

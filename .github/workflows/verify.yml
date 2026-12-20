@@ -1,0 +1,174 @@
+name: World
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      jobs: ${{ steps.route.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: python3 -B -m unittest discover -s tools -p test_setup.py
+      - id: route
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -B tools/check.py >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - env:
+          HOST: ${{ steps.route.outputs.host }}
+        run: |
+          read -ra targets <<< "$HOST"
+          test "${#targets[@]}" -gt 0
+          make -- "${targets[@]}"
+
+  independence:
+    needs: checks
+    if: contains(fromJSON(needs.checks.outputs.jobs), 'independence')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      STACK_ID: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: make workspace DEST="$RUNNER_TEMP/handoff"
+      - run: make -C "$RUNNER_TEMP/handoff" independence
+      - if: always()
+        run: make -C "$RUNNER_TEMP/handoff" independence-stop
+
+  browser:
+    needs: checks
+    if: contains(fromJSON(needs.checks.outputs.jobs), 'browser')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Assemble a disposable stack
+        run: make workspace DEST="$RUNNER_TEMP/browser"
+      - name: Install Chromium and the locked browser suite
+        working-directory: ${{ runner.temp }}/browser/tests/e2e
+        run: |
+          npm ci
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the complete UI suite on the runner's own stack
+        env:
+          TEARDOWN_FULL: '1'
+        run: make -C "$RUNNER_TEMP/browser" STACK_ID=0 test
+
+  insurance-storage:
+    needs: checks
+    if: contains(fromJSON(needs.checks.outputs.jobs), 'insurance-storage')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run only the PostgreSQL repository tests in disposable containers
+        run: |
+          make workspace DEST="$RUNNER_TEMP/storage"
+          dotnet test "$RUNNER_TEMP/storage/demo/mock-apps/dotnet/insurance-claims/tests/InsuranceClaims.Tests.Unit" \
+            --configuration Release --filter 'FullyQualifiedName~InsuranceRepositoryTests' \
+            -- RunConfiguration.TreatNoTestsAsError=true
+
+  bank-storage:
+    needs: checks
+    if: contains(fromJSON(needs.checks.outputs.jobs), 'bank-storage')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: make workspace DEST="$RUNNER_TEMP/storage"
+      - name: Check Bank storage, role separation and both hosts
+        run: make -C "$RUNNER_TEMP/storage" test-integration-bank test-integration-bank-lab-fence test-lab-composition
+
+  transport:
+    needs: checks
+    if: contains(fromJSON(needs.checks.outputs.jobs), 'transport')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: |
+          make workspace DEST="$RUNNER_TEMP/transport"
+          docker pull mcr.microsoft.com/dotnet/sdk@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+          docker pull postgres@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
+          make -C "$RUNNER_TEMP/transport" test-lab-strict-tls test-bank-phone-tls test-lab-journey
+
+  native:
+    needs: checks
+    if: contains(fromJSON(needs.checks.outputs.jobs), 'native')
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          make workspace DEST="$RUNNER_TEMP/native"
+          make -C "$RUNNER_TEMP/native" test-ios-strict-native-host
+
+  verification:
+    name: World verification
+    needs: [checks, bank-storage, insurance-storage, browser, transport, native, independence]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          results = json.loads(os.environ["RESULTS"])
+          checks = results.pop("checks")
+          if checks["result"] != "success":
+              raise SystemExit("Host checks or routing failed")
+          selected = json.loads(checks["outputs"]["jobs"])
+          if not isinstance(selected, list) or not set(selected) <= results.keys():
+              raise SystemExit("Invalid job selection")
+          for job, state in results.items():
+              expected = "success" if job in selected else "skipped"
+              if state["result"] != expected:
+                  raise SystemExit(f"{job} expected {expected}, got {state['result']}")
+          PYTHON

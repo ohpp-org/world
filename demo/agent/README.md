@@ -1,6 +1,6 @@
 # A scripted agent places an order
 
-[Run the two-order walkthrough](../../docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you) from a fresh local demo stack. Use the **Agent** address printed by `make urls`. Stack 0 uses `http://localhost:5070`.
+[Run the two-order walkthrough](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you) from a fresh local demo stack. Use the **Agent** address printed by `make urls`. Stack 0 uses `http://localhost:5070`.
 
 For Pizza, Bank, Marketplace and Insurance together, use the separate [OHPP World walkthrough](../world.md). Sign in to each company separately. The agent runs preset tasks only.
 
@@ -23,4 +23,4 @@ The agent stops polling after about five minutes or on error. Stopping or resett
 
 ## Local development
 
-Run `make test-contracts` for the agent’s decision logic and `make test-file FILE=37-agent` for the browser comparison. The browser test uses the disposable database for the worktree. It automates the Portal answer, so it demonstrates the connection between applications without establishing human presence.
+Run `make agent` from the World checkout for the agent’s decision logic. CI runs the browser comparison on a disposable stack. The browser test uses the disposable database for the worktree. It automates the Portal answer, so it demonstrates the connection between applications without establishing human presence.
