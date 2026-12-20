@@ -18,6 +18,9 @@ updates:
     allow:
       - dependency-name: "*"
         update-types: ["version-update:semver-patch"]
+    # The SDK lockfile key is a local path, not an npm registry package.
+    ignore:
+      - dependency-name: "../../../../sdks/node"
   - package-ecosystem: nuget
     directories:
       - /demo/client-cli/src/OHPP.Cli.Infrastructure
