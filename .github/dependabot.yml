@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /demo/agent
+      - /demo/mock-apps/dotnet/bank/ui
+      - /demo/mock-apps/dotnet/insurance-claims/ui
+      - /demo/mock-apps/node/marketplace
+      - /demo/mock-apps/node/marketplace/client
+      - /demo/mock-apps/node/pizza
+      - /demo/mock-apps/node/pizza/client
+      - /tests/e2e
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
+  - package-ecosystem: nuget
+    directories:
+      - /demo/client-cli/src/OHPP.Cli.Infrastructure
+      - /demo/client-cli/src/OHPP.Cli.Presentation
+      - /demo/client-cli/tests/OHPP.Cli.Tests.Unit
+      - /demo/mock-apps/dotnet/bank/src/Bank.Infrastructure
+      - /demo/mock-apps/dotnet/bank/src/Bank.Presentation
+      - /demo/mock-apps/dotnet/bank/tests/Bank.Tests.Integration
+      - /demo/mock-apps/dotnet/bank/tests/Bank.Tests.LabFence
+      - /demo/mock-apps/dotnet/bank/tests/Bank.Tests.OfflineStrict
+      - /demo/mock-apps/dotnet/bank/tests/Bank.Tests.Unit
+      - /demo/mock-apps/dotnet/insurance-claims/src/InsuranceClaims.Infrastructure
+      - /demo/mock-apps/dotnet/insurance-claims/src/InsuranceClaims.Presentation
+      - /demo/mock-apps/dotnet/insurance-claims/tests/InsuranceClaims.Tests.Unit
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]

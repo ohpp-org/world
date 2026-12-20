@@ -15,7 +15,7 @@ DEPENDENCIES = (
      ("src",)),
     ("sdk-node", "e8891fea10399d7ae4781d5ade12d725c517db5f", "sdks/node",
      ("src", "package.json", "package-lock.json", "tsconfig.json")),
-    ("platform", "9d6cfd9422530df106db26c473b8408c41acff8c", "platform",
+    ("platform", "f21284d63e5bd2038d484ab05cee804e364d0505", "platform",
      ("ca", "observability", "portal", "lab/OHPP.Lab.PostgreSql",
       "resolver", "client-app")),
 )
