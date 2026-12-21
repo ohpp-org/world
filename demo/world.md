@@ -48,12 +48,12 @@ Each company verifies the reply and owns its records. Match the order, purchase,
 
 ## Choose who answers
 
-For the [browser comparison](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you), use an eligible Reference account without an enrolled key. Connect through Portal instead of the CLI. Keep browser users separate from device users.
+For the [browser comparison](https://github.com/ohpp-org/protocol/blob/main/docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you), use an eligible Reference account without an enrolled key. Connect through Portal instead of the CLI. Keep browser users separate from device users.
 
-- In [Marketplace](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/01-quick-start.md#try-participation-choices-with-marketplace), save an automatic answer for future matching requests. Disable it in **Saved choices** and check that the next purchase waits. Try assigning one pending choice to another Portal user. Compare the methods in **History**.
+- In [Marketplace](https://github.com/ohpp-org/protocol/blob/main/docs/06-getting-started/01-quick-start.md#try-participation-choices-with-marketplace), save an automatic answer for future matching requests. Disable it in **Saved choices** and check that the next purchase waits. Try assigning one pending choice to another Portal user. Compare the methods in **History**.
 - Bank agent transfers and Insurance decisions require a direct device signature. Browser answers, rules and delegates cannot substitute. Ordinary Bank browser transfers have a separate policy. If no eligible device is available, leave the request unanswered and check expiry at the company. A signature cannot establish physical presence, identity or biometric use.
 
-For those two tasks, World’s Reference provider [explicitly allows the CLI’s software key](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/03-run-resolver.md#participation-controls) as well as the iPhone client. Use one enrolled device per account. If you set your own iPhone-only rule for a matching request, the CLI cannot answer it. To try the phone, use a separate account on a reachable, trusted Reference instance and enrol the phone before starting the task. The Docker hostnames are private to the containers.
+For those two tasks, World’s Reference provider [explicitly allows the CLI’s software key](https://github.com/ohpp-org/protocol/blob/main/docs/06-getting-started/03-run-resolver.md#participation-controls) as well as the iPhone client. Use one enrolled device per account. If you set your own iPhone-only rule for a matching request, the CLI cannot answer it. To try the phone, use a separate account on a reachable, trusted Reference instance and enrol the phone before starting the task. The Docker hostnames are private to the containers.
 
 ### Delegate a Marketplace purchase across providers
 

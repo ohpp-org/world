@@ -1,6 +1,6 @@
 # Try the OHPP examples
 
-Use an isolated machine with Docker Compose v2 and synthetic accounts only. Run commands from the assembled workspace root. Use the [quick start](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/01-quick-start.md) only for sample accounts and example interactions. Use the commands below for this workspace.
+Use an isolated machine with Docker Compose v2 and synthetic accounts only. Follow the [World setup instructions](../README.md#run-it-locally) to assemble a workspace. Run the commands below from its root. Use the [quick start](https://github.com/ohpp-org/protocol/blob/main/docs/06-getting-started/01-quick-start.md) only for sample accounts and example interactions. Use the commands below for this workspace.
 
 For one scripted agent across four companies, follow [OHPP World](world.md) instead of starting the standard stack below. Choose an unused stack number in place of 7 and keep it for every command.
 
@@ -20,4 +20,4 @@ Use the printed URLs. For the terminal simulator run `make STACK_ID=7 cli` and e
 | [Change providers and clients](interop/README.md) | Start the separate opt-in walkthrough for a single-choice request. Follow its own stack instructions. |
 | [Terminal simulator](client-cli/README.md) | Register a development device and answer from a terminal. |
 
-The [demo apps](mock-apps/) use synthetic data. Bank, Insurance, Pizza and Marketplace own their policies and outcomes. Their business rules are examples. The [protocol](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/04-specification/README.md) defines the exchange they share.
+The [demo apps](mock-apps/) use synthetic data. Bank, Insurance, Pizza and Marketplace own their policies and outcomes. Their business rules are examples. The [protocol](https://github.com/ohpp-org/protocol/blob/main/docs/04-specification/README.md) defines the exchange they share.
