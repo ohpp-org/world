@@ -1,6 +1,6 @@
 # A scripted agent places an order
 
-[Run the two-order walkthrough](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you) from a fresh local demo stack. Use the **Agent** address printed by `make urls`. Stack 0 uses `http://localhost:5070`.
+[Run the two-order walkthrough](https://github.com/ohpp-org/protocol/blob/main/docs/06-getting-started/01-quick-start.md#watch-an-agent-wait-for-you) on a [fresh development stack](../README.md). Use the **Agent** address printed by `make STACK_ID=7 urls` in the assembled workspace, replacing 7 with your stack number. Stack 0 uses `http://localhost:5070`.
 
 For Pizza, Bank, Marketplace and Insurance together, use the separate [OHPP World walkthrough](../world.md). Sign in to each company separately. The agent runs preset tasks only.
 

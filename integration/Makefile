@@ -1,7 +1,9 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 stack_goals := world world-cli world-owner world-stop dev dev-analytics dev-apps-down dev-down urls cli cli-reset \
-    flutter-play-sim independence independence-stop substitution-up substitution-cli substitution-flutter \
+    flutter-play-device flutter-play-sim verify-analytics verify-landing verify-flutter-telemetry \
+    verify-observability attest-smoke flutter-verify-pinning \
+    independence independence-stop substitution-up substitution-cli substitution-flutter \
     substitution-stop test test-backing-up tenant-db-init backing-db-init dev-backing-up
 .PHONY: help check $(stack_goals) build-node-sdk build-pizza build-marketplace \
     test-unit-bank test-unit-bank-ui test-unit-bank-base-offline test-unit-bank-offline \
@@ -10,6 +12,16 @@ stack_goals := world world-cli world-owner world-stop dev dev-analytics dev-apps
 # Host suites never allocate a stack or read a developer's overrides.
 ifneq ($(filter $(stack_goals),$(MAKECMDGOALS)),)
 -include .env.local
+# Optional clean HTTPS Resolver origin for flutter-play-device only, as an
+# alternative to FLUTTER_DEVICE_HOST, e.g.
+#   FLUTTER_RESOLVER_URL=https://my-mac.my-tailnet.ts.net:8443
+# No path, query, fragment or credentials. When set, only RESOLVER_URL is
+# defined (no identity-provider define) and the host fallback is ignored.
+# Frozen unexpanded so a value containing $(...) is never executed by Make;
+# the recipe reads it from the shell environment and validates it there.
+FLUTTER_RESOLVER_URL ?=
+override FLUTTER_RESOLVER_URL := $(value FLUTTER_RESOLVER_URL)
+export FLUTTER_RESOLVER_URL
 STACK_ID := $(shell STACK_ID=$(STACK_ID) scripts/stack-alloc.sh)
 ifeq ($(strip $(STACK_ID)),)
 $(error Unable to allocate stack)
@@ -21,10 +33,15 @@ include .stack.env
 export
 endif
 
+observability_install := npm ci --prefix tests/e2e && tests/e2e/node_modules/.bin/playwright install chromium
+
 help:
+	@echo 'Before verify-observability run: $(observability_install)'
 	@echo 'Private session: world world-cli world-owner world-stop'
 	@echo 'Shared development: check dev dev-analytics urls cli cli-reset dev-apps-down'
 	@echo 'dev-down also stops shared backing for all tenants'
+	@echo 'Manual preview: flutter-play-sim flutter-play-device'
+	@echo 'Dev checks: verify-analytics verify-landing verify-flutter-telemetry verify-observability attest-smoke flutter-verify-pinning'
 	@echo 'Workshops: independence independence-stop substitution-up substitution-cli substitution-flutter substitution-stop'
 	@echo 'Disposable runner only: test (resets tenant data)'
 
@@ -144,6 +161,69 @@ flutter-play-sim:
 	@test "$(STACK_ID)" = 0 || { echo 'Use World with STACK_ID=0'; exit 1; }
 	@sim=$$(scripts/resolve-ios-simulator.sh) && $(FLUTTER) run -d "$$sim" \
 		--dart-define=OHPP_ANTI_AGENT_MODE=test --dart-define=RESOLVER_URL=http://localhost:5050
+
+verify-analytics:
+	bash platform/observability/umami/verify-analytics.sh
+
+verify-landing:
+	bash platform/landing/verify-landing.sh
+
+verify-flutter-telemetry:
+	bash platform/client-app/verify-flutter-telemetry.sh
+
+verify-observability: ## Whole-world observability sweep against the dev stack (run 'make dev-analytics' first)
+	@test -x tests/e2e/node_modules/.bin/playwright || \
+	  { echo 'Playwright and Chromium required. Run: $(observability_install)' >&2; exit 1; }
+	@echo "Checking the dev stack + analytics profile are up..."
+	@curl -sf http://localhost:$(OHPP_PORT_RESOLVER_HTTP)/health > /dev/null 2>&1 || (echo "Error: dev stack not running. Start it with 'make dev' first." && exit 1)
+	@curl -sf http://localhost:8001/api/heartbeat > /dev/null 2>&1 || (echo "Error: Umami not running. Start it with 'make dev-analytics' first." && exit 1)
+	tests/e2e/node_modules/.bin/playwright test --config tests/e2e/playwright.observability.config.ts
+
+attest-smoke: ## HTTP-only smoke of the device attestation chain (bank transfer -> device approves -> Completed). Run 'make dev' first. Localizes backend failures independent of the Flutter app.
+	@test "$(STACK_ID)" = 0 || { echo 'This check uses the default dev ports (STACK_ID=0)'; exit 1; }
+	@curl -sf http://localhost:5050/health > /dev/null 2>&1 || (echo "Error: Dev stack not running. Start it with 'make dev' first." && exit 1)
+	./scripts/attest-smoke.sh
+
+flutter-verify-pinning: ## Live cert-pinning check: real Dio+adapter accepts the resolver's real cert, rejects a wrong one (needs 'make dev')
+	@test "$(STACK_ID)" = 0 || { echo 'This check uses the default dev ports (STACK_ID=0)'; exit 1; }
+	@echo "Reading dev root CA from the ca_certs volume..."
+	@ROOT_CA_B64="$$($(COMPOSE_BACKING) run --rm --no-deps -T --entrypoint sh cert-init -c 'base64 /certs/root_ca.crt' | tr -d '\r\n')"; \
+	if [ -z "$$ROOT_CA_B64" ]; then echo "Error: could not read dev root CA. Run 'make dev' first." && exit 1; fi; \
+	$(FLUTTER) test test_e2e/cert_pinning_live_test.dart \
+		--dart-define=RESOLVER_TLS_URL=https://localhost:5443 \
+		--dart-define=DEV_ROOT_CA_PEM_B64="$$ROOT_CA_B64"
+
+FLUTTER_OBS_DEFINES = \
+	$(if $(OTEL_ENDPOINT),--dart-define=OTEL_ENDPOINT=$(OTEL_ENDPOINT),) \
+	$(if $(CRASH_DSN),--dart-define=CRASH_DSN=$(CRASH_DSN),) \
+	$(if $(ANALYTICS_HOST),--dart-define=ANALYTICS_HOST=$(ANALYTICS_HOST),) \
+	$(if $(ANALYTICS_KEY),--dart-define=ANALYTICS_KEY=$(ANALYTICS_KEY),)
+FLUTTER_DEVICE_DEFINES = \
+	$(if $(FLUTTER_DEVICE_HOST),--dart-define=RESOLVER_URL=http://$(FLUTTER_DEVICE_HOST):5050,) \
+	$(if $(FLUTTER_DEVICE_HOST),--dart-define=KEYCLOAK_TOKEN_URL=http://$(FLUTTER_DEVICE_HOST):8080/realms/ohpp/protocol/openid-connect/token,)
+
+flutter-play-device: ## UX/UI hands-on: Install a release build via USB with FLUTTER_RESOLVER_URL (HTTPS origin) or FLUTTER_DEVICE_HOST
+	@[ -n "$$FLUTTER_DEVICE_ID" ] || (echo "Error: set FLUTTER_DEVICE_ID in .env.local (see 'flutter devices')." && exit 1)
+	@[ -n "$$FLUTTER_DEVICE_HOST" ] || [ -n "$$FLUTTER_RESOLVER_URL" ] || (echo "Error: set FLUTTER_DEVICE_HOST in .env.local (LAN IP or tailnet host the phone can reach), or FLUTTER_RESOLVER_URL=https://<host>[:port]." && exit 1)
+	@if [ -n "$$FLUTTER_RESOLVER_URL" ]; then \
+		python3 -c 'import os,re,sys; u=os.environ["FLUTTER_RESOLVER_URL"]; m=re.fullmatch(r"https://((?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?::([0-9]+))?", u); sys.exit(0 if m and (m.group(2) is None or 1 <= int(m.group(2)) <= 65535) else 1)' \
+		|| (echo "Error: FLUTTER_RESOLVER_URL must be a clean HTTPS origin, e.g. https://my-mac.my-tailnet.ts.net[:port] (no path, query, fragment or credentials)." >&2; exit 1); \
+	fi
+	@echo "Checking the iPhone is unlocked (a locked device can't install/launch)..."
+	@./scripts/check-ios-device-unlocked.sh "$$FLUTTER_DEVICE_ID"
+	@# Incremental by default. Pass FLUTTER_PLAY_CLEAN=1 to force a fresh build
+	@# (use when a code change isn't showing up on the device).
+	@if [ -n "$(FLUTTER_PLAY_CLEAN)" ]; then \
+		echo "FLUTTER_PLAY_CLEAN set: forcing a clean rebuild..."; \
+		$(FLUTTER) clean && rm -rf platform/client-app/build/ios; \
+	fi
+	@if [ -n "$$FLUTTER_RESOLVER_URL" ]; then \
+		echo "Installing RELEASE build on $$FLUTTER_DEVICE_ID, Resolver URL $$FLUTTER_RESOLVER_URL ..."; \
+		$(FLUTTER) run --release -d "$$FLUTTER_DEVICE_ID" --dart-define=RESOLVER_URL="$$FLUTTER_RESOLVER_URL" $(FLUTTER_OBS_DEFINES); \
+	else \
+		echo "Installing RELEASE build on $$FLUTTER_DEVICE_ID, backend host $$FLUTTER_DEVICE_HOST ..."; \
+		$(FLUTTER) run --release -d "$$FLUTTER_DEVICE_ID" $(FLUTTER_DEVICE_DEFINES) $(FLUTTER_OBS_DEFINES); \
+	fi
 
 test: ## Run Playwright only on a disposable runner (resets tenant data)
 	tests/e2e/node_modules/.bin/playwright test --forbid-only --config tests/e2e/playwright.config.ts

@@ -4,7 +4,7 @@
 
 Follow the [community guide](https://github.com/ohpp-org/.github/blob/main/CONTRIBUTING.md) and [report vulnerabilities privately](https://github.com/ohpp-org/.github/blob/main/SECURITY.md).
 
-Start with the [host prerequisites](README.md#check-a-change). For a design question, use [OHPP Discussions](https://github.com/orgs/ohpp-org/discussions). Keep company policy in the relevant demo. Propose protocol and conformance changes in the [original project](https://github.com/itsrobbie/open-human-participation-protocol).
+Start with the [host prerequisites](README.md#check-a-change). For a design question, use [OHPP Discussions](https://github.com/orgs/ohpp-org/discussions). Keep company policy in the relevant demo. Propose protocol and conformance changes in the [protocol repository](https://github.com/ohpp-org/protocol).
 
 ## Test your change
 

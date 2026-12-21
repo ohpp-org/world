@@ -1,6 +1,6 @@
 # CLI attester simulator
 
-This command-line program is a development simulator for the OHPP Attester role. For mobile interaction see the [Flutter client](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/platform/client-app/README.md). It exists to exercise device registration, Resolver delivery, human response collection, ES256 signing, and attestation submission without a mobile build.
+This command-line program is a development simulator for the OHPP Attester role. For mobile interaction see the [Flutter client](https://github.com/ohpp-org/platform/blob/main/client-app/README.md). It exists to exercise device registration, Resolver delivery, human response collection, ES256 signing, and attestation submission without a mobile build.
 
 ## Run it
 

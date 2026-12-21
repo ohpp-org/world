@@ -4,7 +4,7 @@
 
 Try a scripted agent with Pizza, Marketplace, Bank and Insurance. Switch providers in the same CLI and compare the outcome recorded by each company. Use synthetic accounts only. The demos cannot move money or ship orders.
 
-This checkout owns the [examples](demo/README.md), [landing page](platform/landing/), [World database](platform/world-database/), scenario orchestration and [browser scenarios](tests/e2e/). The [original project](https://github.com/itsrobbie/open-human-participation-protocol/tree/99c04b928c0cf902843085ac4b69a419b4788241) remains authoritative for protocol documentation, public contracts and conformance.
+This checkout owns the [examples](demo/README.md), [landing page](platform/landing/), [World database](platform/world-database/), scenario orchestration and [browser scenarios](tests/e2e/). The [protocol repository](https://github.com/ohpp-org/protocol) maintains the public contracts and conformance checks. Read the [OHPP documentation](https://ohpp-org.github.io/protocol/).
 
 ## Check a change
 
